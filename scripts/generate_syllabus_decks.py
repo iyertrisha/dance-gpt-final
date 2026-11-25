@@ -5,7 +5,7 @@ Creates rows with user_id=NULL, is_template=true. Requires migration 003 applied
 
 Prerequisites:
   - Postgres running; DATABASE_URL in repo-root `.env` (see docker-compose host port 5433).
-  - GROQ_API_KEY set (Groq generates cards from retrieved syllabus chunks).
+  - GEMINI_API_KEY set (Gemini generates cards from retrieved syllabus chunks).
   - LanceDB indexed syllabus chunks. Use the same Python env as ai/: pip install -r ai/requirements.txt
 
 Reranking:
@@ -47,8 +47,8 @@ def _fail(msg: str, code: int = 1) -> None:
 
 
 def _ensure_preflight(conn) -> None:
-    if not os.environ.get("GROQ_API_KEY"):
-        _fail("GROQ_API_KEY is not set. Add it to .env so flashcards can be generated.")
+    if not os.environ.get("GEMINI_API_KEY"):
+        _fail("GEMINI_API_KEY is not set. Add it to .env so flashcards can be generated.")
 
     with conn.cursor() as cur:
         cur.execute(

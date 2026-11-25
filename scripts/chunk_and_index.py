@@ -23,7 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ai"))
 
 from contextual import enrich_chunks_for_indexing
 from embeddings import EmbeddingService
+from curriculum import infer_cognitive_demand, infer_subtopic, topic_parent
 from lancedb_client import LanceDBClient
+from tiers import InvalidTierError, validate_level
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LANCEDB_PATH = os.getenv("LANCEDB_PATH", str(PROJECT_ROOT / "data" / "lancedb"))
@@ -91,6 +93,15 @@ def main():
 
     for doc_id, file_name, ocr_text_path, level, topic in docs:
         print(f"\nProcessing '{file_name}' (doc_id={doc_id})...")
+        try:
+            tier = validate_level(level)
+        except InvalidTierError:
+            print(
+                f"  SKIP: missing or invalid exam level {level!r}. "
+                "Marking failed. Set Preliminary, Junior, Intermediate, or Senior."
+            )
+            update_document_status(doc_id, "failed")
+            continue
 
         # Read OCR JSON
         ocr_path = Path(ocr_text_path)
@@ -124,14 +135,21 @@ def main():
         lance_records = []
         page_nums = {p["page_num"] for p in ocr_data.get("pages", [])}
         for chunk_text_val, vector in zip(text_chunks, vectors):
+            demand = infer_cognitive_demand(f"{file_name} {chunk_text_val}")
             lance_records.append({
                 "id": str(uuid.uuid4()),
                 "doc_id": doc_id,
                 "page_num": min(page_nums) if page_nums else 1,
                 "text": chunk_text_val,
                 "vector": vector,
-                "level": level or "",
+                "level": level,
                 "topic": topic or "",
+                "tier": tier,
+                "subtopic": infer_subtopic(f"{file_name} {chunk_text_val}", topic or ""),
+                "syllabus_unit": topic_parent(topic or "") or (topic or ""),
+                "difficulty": level,
+                "source": file_name,
+                "cognitive_demand": demand,
             })
 
         # Write to LanceDB
@@ -142,6 +160,7 @@ def main():
         update_document_status(doc_id, "indexed")
         print(f"  Status updated to 'indexed'")
 
+    lancedb.ensure_fts_index()
     total_chunks = lancedb.count()
     print(f"\nDone! Total chunks in LanceDB: {total_chunks}")
 

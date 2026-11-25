@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img">
+<style>
+  text { font-family: Arial, Helvetica, sans-serif; fill: #202020; }
+  .title { font-size: 24px; font-weight: 700; }
+  .subtitle { font-size: 14px; fill: #666666; }
+  .label { font-size: 15px; }
+  .value { font-size: 14px; font-weight: 700; }
+  .small { font-size: 12px; fill: #666666; }
+  .boxTitle { font-size: 15px; font-weight: 700; }
+  .boxText { font-size: 12px; }
+</style>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="28" y="38" class="title">Exploratory end-to-end evaluation</text>
+<text x="28" y="65" class="subtitle">Full pipeline; n=12 provisional cases, one trial; labels are not SME-approved</text>
+<text x="233" y="120" text-anchor="end" class="label">Policy accuracy</text>
+<rect x="245" y="104" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="104" width="589.50" height="23" fill="#4472C4"/>
+<text x="843.50" y="121" class="value">90%</text>
+<text x="233" y="162" text-anchor="end" class="label">Zero-CBVR cases</text>
+<rect x="245" y="146" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="146" width="655.00" height="23" fill="#548235"/>
+<text x="909.00" y="163" class="value">100%</text>
+<text x="233" y="204" text-anchor="end" class="label">Verifier pass</text>
+<rect x="245" y="188" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="188" width="655.00" height="23" fill="#548235"/>
+<text x="909.00" y="205" class="value">100%</text>
+<text x="233" y="246" text-anchor="end" class="label">Answer term coverage</text>
+<rect x="245" y="230" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="230" width="409.38" height="23" fill="#ED7D31"/>
+<text x="663.38" y="247" class="value">62.5%</text>
+<text x="233" y="288" text-anchor="end" class="label">Level-appropriate precision</text>
+<rect x="245" y="272" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="272" width="491.25" height="23" fill="#17365D"/>
+<text x="745.25" y="289" class="value">75%</text>
+<text x="28" y="360" class="small">Source: research/artifacts/evaluation_full.json. Exploratory only; not a publication-grade result.</text>
+</svg>

@@ -25,7 +25,7 @@ class ChatResponse(BaseModel):
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     """
-    RAG chat: hybrid retrieval, cross-encoder rerank, optional MQE/HyDE/CRAG, Groq generation.
+    RAG chat: hybrid retrieval, cross-encoder rerank, optional MQE/HyDE/CRAG, Gemini generation.
     """
     history = (
         [{"role": m.role, "content": m.content} for m in request.history]

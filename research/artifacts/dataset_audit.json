@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-10-27T10:07:57.605597+00:00",
+  "environment": {
+    "python": "3.14.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  },
+  "corpus": {
+    "fingerprint": "sha256:1a52676171dc532c6ec36574a682e7b54486d23b0d5f42f9f0afbe138e1c9d25",
+    "chunks": 539,
+    "documents": 32,
+    "unique_normalized_texts": 455,
+    "duplicate_text_groups": 84,
+    "duplicate_rows": 84,
+    "cross_tier_duplicate_groups": 12,
+    "invalid_vector_rows": 0,
+    "broad_topic_rows": 360,
+    "broad_topic_rate": 0.6679035250463822
+  },
+  "distributions": {
+    "level": {
+      "Junior": 335,
+      "Intermediate": 175,
+      "Preliminary": 21,
+      "Senior": 8
+    },
+    "tier": {
+      "2": 335,
+      "3": 175,
+      "1": 21,
+      "4": 8
+    },
+    "topic": {
+      "General": 244,
+      "QuestionPaper": 116,
+      "Classical Dances": 40,
+      "Adavus": 38,
+      "Exercises": 31,
+      "Music and Instruments": 16,
+      "Dance Items": 15,
+      "Sabha": 14,
+      "Treatises": 12,
+      "Dance Sculptures": 8,
+      "Preceptors": 5
+    },
+    "subtopic": {
+      "<missing>": 370,
+      "Angas": 27,
+      "Costume": 23,
+      "Jatis": 23,
+      "Alarippu": 14,
+      "Natya Shastra": 13,
+      "Abhinaya Darpana": 11,
+      "Lasya": 9,
+      "Angika": 7,
+      "Mettu": 7,
+      "Samyuta": 6,
+      "Tandava": 6,
+      "Asamyuta": 4,
+      "Drishti": 4,
+      "Jatiswaram": 3,
+      "Varnam": 3,
+      "Chatusra": 2,
+      "Greeva": 2,
+      "Kuditta": 2,
+      "Shiro": 2,
+      "Satvika": 1
+    },
+    "syllabus_unit": {
+      "General": 244,
+      "QuestionPaper": 116,
+      "Technique": 69,
+      "Dance Forms": 40,
+      "History": 27,
+      "Music": 16,
+      "Repertoire": 15,
+      "Theory": 12
+    },
+    "cognitive_demand": {
+      "explanation": 411,
+      "recall": 112,
+      "analysis": 9,
+      "application": 6,
+      "advanced_interpretation": 1
+    }
+  },
+  "field_completeness": {
+    "id": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "doc_id": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "page_num": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "text": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "vector": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "level": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "topic": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "tier": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "subtopic": {
+      "present": 169,
+      "missing": 370,
+      "rate": 0.313543599257885
+    },
+    "syllabus_unit": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "difficulty": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "source": {
+      "present": 0,
+      "missing": 539,
+      "rate": 0.0
+    },
+    "cognitive_demand": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    },
+    "cognitive_rank": {
+      "present": 539,
+      "missing": 0,
+      "rate": 1.0
+    }
+  },
+  "postgres_linkage": {
+    "available": true,
+    "postgres_documents": 2,
+    "lancedb_documents": 32,
+    "linked_documents": 0,
+    "lancedb_link_rate": 0.0,
+    "status_counts": {
+      "ocr_done": 2
+    }
+  },
+  "quality_gates": {
+    "all_rows_have_canonical_tier": true,
+    "all_vectors_match_schema": true,
+    "all_rows_have_source_provenance": false,
+    "no_exact_text_duplicates": false,
+    "all_lancedb_docs_link_to_postgres": false,
+    "every_level_has_at_least_30_chunks": false
+  },
+  "warnings": [
+    "Source provenance is absent; page-level citations cannot be independently verified.",
+    "Exact duplicate text can inflate retrieval metrics and must be deduplicated before evaluation.",
+    "Broad General/QuestionPaper labels limit topic-gate and per-topic analysis.",
+    "LanceDB doc_id values are not fully represented in PostgreSQL documents.",
+    "At least one exam level has fewer than 30 chunks; level comparisons are underpowered."
+  ]
+}

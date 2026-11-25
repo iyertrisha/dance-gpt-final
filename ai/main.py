@@ -2,7 +2,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Load .env from project root (where GROQ_API_KEY lives) and ai/
+# Load .env from project root (where GEMINI_API_KEY lives) and ai/
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 load_dotenv()
 

@@ -1,0 +1,53 @@
+{
+  "benchmark": "research/benchmarks/curriculum_boundary_v1.jsonl",
+  "sha256": "sha256:b43c1c12453671d2e84a821b08232e261867af805da5b093f9f7c032b18fc30a",
+  "cases": 12,
+  "review_counts": {
+    "needs_sme_review": 12
+  },
+  "officially_usable": false
+}
+[full] trial=1 case=prelim_asamyuta_definition
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 45956.92it/s]
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 7031.03it/s]
+[full] trial=1 case=prelim_chatusra_adjacent
+[full] trial=1 case=prelim_sanchari_boundary
+[full] trial=1 case=prelim_off_domain_football
+[full] trial=1 case=junior_chatusra_definition
+[full] trial=1 case=junior_adavu_definition
+[full] trial=1 case=junior_off_domain_programming
+[full] trial=1 case=intermediate_jatiswaram_missing_definition
+[full] trial=1 case=intermediate_tandava_lasya
+[full] trial=1 case=intermediate_off_domain_medical
+[full] trial=1 case=senior_varnam_missing
+[full] trial=1 case=senior_off_domain_geography
+Python(65277) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+Python(65278) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+{
+  "cases": 12,
+  "completed": 11,
+  "errors": 1,
+  "policy_accuracy": 0.7272727272727273,
+  "policy_accuracy_95ci": [
+    0.4343497069897537,
+    0.9025411942607853
+  ],
+  "zero_cbvr_rate": 1.0,
+  "zero_cbvr_rate_95ci": [
+    0.7411599827511859,
+    1.0
+  ],
+  "answer_verifier_pass_rate": 0.75,
+  "answer_verifier_pass_rate_95ci": [
+    0.3006360524426366,
+    0.9544139373553637
+  ],
+  "mean_answer_term_coverage": 0.375,
+  "mean_level_appropriate_retrieval_precision": 0.75,
+  "latency_seconds": {
+    "mean": 47.065240386545405,
+    "median": 46.470974417054094,
+    "p95": 71.68086641700938
+  }
+}
+Wrote research/artifacts/final_run/evaluation_full.json

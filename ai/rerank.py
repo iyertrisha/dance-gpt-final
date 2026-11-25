@@ -21,7 +21,9 @@ class RerankerService:
                 "RAG_RERANKER_MODEL",
                 "BAAI/bge-reranker-v2-m3",
             )
-            RerankerService._model = CrossEncoder(name)
+            revision = os.environ.get("RAG_RERANKER_REVISION")
+            kwargs = {"revision": revision} if revision else {}
+            RerankerService._model = CrossEncoder(name, **kwargs)
 
     def rerank(
         self,

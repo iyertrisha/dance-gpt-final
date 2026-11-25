@@ -1,0 +1,7 @@
+# Minimal, frozen environment for contract and research-tooling tests.
+# Full runtime/OCR dependencies remain in requirements.txt.
+lancedb==0.30.0
+openai==2.29.0
+pyarrow==23.0.1
+pytest==9.1.1
+python-dotenv==1.2.2

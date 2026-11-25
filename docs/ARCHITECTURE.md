@@ -25,14 +25,19 @@ This document is the canonical architecture reference for DanceGPT (Bharatanatya
 
 ## 1. Architecture evolution
 
-RAG research progressed from **retrieve-then-generate** on open Wikipedia (Lewis 2020), through **corrective retrieval** with graded fallbacks (CRAG 2024), to **hybrid dense–lexical retrieval with cross-encoder reranking and LLM judges** on a closed domain corpus (DanceGPT).
+RAG research progressed from **retrieve-then-generate** on open Wikipedia
+(Lewis 2020), through **corrective retrieval** with graded fallbacks (CRAG
+2024), to **hybrid dense–lexical retrieval with cross-encoder reranking and
+LLM judges** on a closed domain corpus (DanceGPT). These systems are related
+work, not measured experimental baselines; executable ablations are defined in
+`research/configs/ablation_matrix.json`.
 
 ```mermaid
 flowchart LR
     L["Lewis 2020<br/>DPR + FAISS + BART<br/>Open Wikipedia"]
     C["CRAG 2024<br/>DPR + T5 evaluator<br/>Web fallback branches"]
     B["BGE-M3 2024<br/>Dense + sparse + multi-vec<br/>Hybrid embedding fusion"]
-    D["DanceGPT<br/>BGE-M3 dense + LanceDB<br/>BM25+RRF + reranker<br/>Llama judge + closed syllabus"]
+    D["DanceGPT<br/>BGE-M3 dense + LanceDB<br/>BM25+RRF + reranker<br/>LLM judge + closed syllabus"]
 
     L --> C
     C --> B
@@ -192,11 +197,11 @@ flowchart TD
     S1["① Input<br/>query + exam level ℓ + last 6 chat turns"]
     S1o{"Optional MQE / HyDE<br/>Llama 3.3 → extra queries"}
     S2["② BAAI/bge-m3 bi-encoder<br/>1024-d L2-normalized · cosine"]
-    S3["③ LanceDB ANN k=24<br/>strict level filter → soft fallback"]
-    S4["④ Hybrid BM25 + RRF<br/>k1=1.5, b=0.75 · RRF k=60 on pool"]
+    S3["③ LanceDB ANN k=24<br/>exact tier/topic → exact tier → adjacent if approved"]
+    S4["④ Hybrid BM25 + RRF<br/>FTS + dense under same WHERE"]
     S5["⑤ BAAI/bge-reranker-v2-m3<br/>cross-encoder → top 5"]
-    S6["⑥ LLM relevance judge CRAG-style<br/>Llama 3.3 · temp=0.0"]
-    S7["⑦ Llama 3.3 70B generator<br/>temp=0.7 · syllabus context"]
+    S6["⑥ LLM curriculum judge<br/>aligned · ambiguous · advanced · irrelevant"]
+    S7["⑦ Configured Groq generator<br/>tier-conditioned · answer verifier"]
     OUT["Tutoring answer<br/>Bharatanatyam-specific"]
     REF["Refuse: no material"]
     CORP["Syllabus corpus<br/>LanceDB chunks"]
@@ -207,25 +212,27 @@ flowchart TD
     S2 --> S3
     CORP -.-> S3
     S3 --> S4 --> S5 --> S6
-    S6 -->|relevant| S7 --> OUT
-    S6 -->|irrelevant| REF
-    S6 -->|ambiguous| BROAD["Broad re-retrieve<br/>soft level · K×2 · re-rerank · re-grade"]
+    S6 -->|aligned| S7 --> OUT
+    S6 -->|irrelevant after correction| REF
+    S6 -->|ambiguous| BROAD["Exact-tier re-retrieve<br/>drop topic clause · K×2 · re-rerank · re-grade"]
+    S6 -->|advanced / no exact evidence| ADJ["Adjacent tier retrieve<br/>LLM simplification approval"]
+    ADJ -->|approved| S7
+    ADJ -->|rejected| REF
     BROAD --> CORP
     BROAD --> S5
 ```
 
-**Level penalty (soft mode):** After dense retrieval, cosine distance is rescaled:
+**Curriculum-boundary gate:** Query rewrite infers topic and cognitive demand. Every ANN and FTS search applies a LanceDB `where` predicate before `.limit()`. `General` and blank student levels do not run retrieval.
 
-\[
-d' = d \times \bigl(1 + \lambda \cdot \mathrm{level\_distance}(\ell_{\mathrm{user}}, \ell_{\mathrm{chunk}})\bigr)
-\]
-
-- \(\lambda\) = `RAG_LEVEL_PENALTY` (default **0.15**)
-- Ladder: `Preliminary → Junior → Intermediate → Senior`; `General` is neutral
-- **Strict filter:** SQL `level = user_level OR level = 'General'`
-- **Auto mode:** strict first; if fewer than `RAG_TWO_STAGE_MIN_ROWS` (3), **soft** fallback with penalty rescoring
-
-**Ambiguous branch:** Re-embed original question only, `level_mode=soft`, `retrieve_k` up to `min(2×K, 48)`, rerank, second CRAG grade; still **no web search** (corpus-only corrective retrieval).
+- Ladder: `Preliminary=1 → Junior=2 → Intermediate=3 → Senior=4`
+- Cognitive demand: `recall=1` … `advanced_interpretation=5`, filtered with `cognitive_rank <= max(inferred, explanation)` so recall questions can still use explanatory text
+- **Exact filter:** `tier = student_tier` plus a topic clause built from `data/curriculum_hierarchy.json`: `topic IN (subtopic, topic, parent) OR subtopic IN (subtopic, topic, parent, sibling subtopics)`. The rewrite's topic must exist in the hierarchy; `General`, `QuestionPaper`, and `Bharatanatyam` never narrow retrieval
+- **Spelling aliases:** the hierarchy's `aliases` map corpus variants (for example `chatushra` → `Chatusra`, `alaripu` → `Alarippu`) for topic inference and subtopic tagging. Chunks under a broad topic are tagged with the most-mentioned subtopic from the whole tree
+- **Progressive gate:** exact tier + topic, then exact tier without topic, then (auto mode only) adjacent tiers, stopping once `RAG_TWO_STAGE_MIN_ROWS` (3) rows are found
+- **Adjacent / former soft or ceiling mode:** `tier IN (student-1, student, student+1)` only
+- Evidence judge grades ALIGNED / AMBIGUOUS / ADVANCED / IRRELEVANT over at-or-below-level rows only; above-level rows are dropped and yield ADVANCED only when nothing else was retrieved. AMBIGUOUS re-retrieves at the exact tier; IRRELEVANT re-retrieves once with the original wording and no topic clause. If exact-tier evidence remains unusable, adjacent material is retrieved and must pass a separate simplification decision (`judge = ALIGNED_SIMPLIFIED`) or the system refuses
+- **Migration:** `scripts/migrate_tier_index.py [--dry-run]` validates every row against the schema, copies the old table to `chunks_backup_pre_curriculum` (timestamped `chunks_backup_*` on later runs), then rewrites `chunks`
+- **Answer verifier:** `RAG_ENABLE_ANSWER_VERIFY` checks supported + correct + curriculum_safe, then regenerates once or refuses
 
 ---
 
@@ -258,6 +265,13 @@ erDiagram
         float32_list vector "1024-d BGE-M3"
         utf8 level
         utf8 topic
+        int32 tier
+        utf8 subtopic
+        utf8 syllabus_unit
+        utf8 difficulty
+        utf8 source
+        utf8 cognitive_demand
+        int32 cognitive_rank
     }
 ```
 
@@ -268,8 +282,15 @@ erDiagram
 | `page_num` | int32 | Coarse page attribution from OCR JSON |
 | `text` | UTF-8 | Chunk body (optional contextual header prefix) |
 | `vector` | `list<float32>` × 1024 | L2-normalized BGE-M3 dense embedding |
-| `level` | UTF-8 | Exam level facet (`Preliminary` … `Senior`, `General`) |
+| `level` | UTF-8 | Exam level name (`Preliminary` … `Senior`) |
 | `topic` | UTF-8 | Topic metadata (e.g. Theory, Tala) |
+| `tier` | int32 | Numeric exam rank 1–4 used in `WHERE` predicates |
+| `subtopic` | UTF-8 | Canonical hierarchy subtopic or blank |
+| `syllabus_unit` | UTF-8 | Parent curriculum unit |
+| `difficulty` | UTF-8 | Current level-derived difficulty label |
+| `source` | UTF-8 | Source provenance; currently missing in the live migrated corpus |
+| `cognitive_demand` | UTF-8 | Heuristic demand category |
+| `cognitive_rank` | int32 | Numeric demand rank used by the prefilter |
 
 **Storage path:** `data/lancedb/` (override with `LANCEDB_PATH`). Implementation: `ai/lancedb_client.py`.
 
@@ -309,11 +330,11 @@ Side-by-side count of **distinct inference-time stages** (offline indexing count
 |---|--------|-----------|
 | 1 | Input conditioning | Query + level ℓ + history (6 turns); optional MQE/HyDE |
 | 2 | Dense encoding | `BAAI/bge-m3` |
-| 3 | Vector retrieval | LanceDB cosine ANN, `k=24`, strict→soft level |
-| 4 | Hybrid fusion | BM25 on candidate pool + RRF (`k=60`) |
+| 3 | Vector retrieval | LanceDB cosine ANN, `k=24`, exact tier/topic then exact tier; controlled adjacent retrieval only after judge failure |
+| 4 | Hybrid fusion | FTS BM25 + dense RRF (`k=60`) under the same predicate |
 | 5 | Reranking | `BAAI/bge-reranker-v2-m3` → top 5 |
-| 6 | Relevance judge | Llama 3.3 70B, temp=0.0 (relevant / ambiguous / irrelevant) |
-| 7 | Generation | Llama 3.3 70B on Groq, temp=0.7 |
+| 6 | Curriculum judge | Configured Groq model, temp=0.0 (ALIGNED / AMBIGUOUS / ADVANCED / IRRELEVANT) |
+| 7 | Generation | Configured `GROQ_MODEL`, tier-conditioned + supported/correct/curriculum-safe verifier |
 
 ---
 
@@ -335,14 +356,14 @@ flowchart TB
     end
 
     subgraph GATING["Level-aware gating"]
-        STRICT["Strict SQL filter<br/>user level ∪ General"]
-        SOFT["Soft rescoring<br/>d' = d × (1 + 0.15 × level_distance)"]
-        STRICT --> SOFT
+        STRICT["Exact SQL filter<br/>tier = student"]
+        ADJACENT["Controlled fallback<br/>student-1, student, student+1"]
+        STRICT --> ADJACENT
     end
 
     ANN --> GATING
     GATING --> POOL["Candidate pool ≤ 24"]
-    POOL --> LEX["BM25 lexical view<br/>same pool only"]
+    POOL --> LEX["FTS BM25<br/>same WHERE predicate"]
     POOL --> CE["Cross-encoder<br/>query × chunk pairs"]
 ```
 
@@ -350,8 +371,8 @@ flowchart TB
 |---------------------|------------------------|-------------|
 | **Embedding space** | Semantic similarity of chunk text (dense BGE-M3 only) | Paraphrases match; rare spellings may need BM25+RRF |
 | **Granularity** | Fixed ~500-character windows with 50-char overlap | Long explanations split; overlap partially heals boundaries |
-| **Level** | User profile level vs chunk `level` + penalty ladder | Wrong metadata or distant level chunks rank lower or are filtered |
-| **Topic** | Stored facet, not a hard filter in default RAG | Useful for ingestion organization; retrieval is primarily vector+lexical |
+| **Level** | User profile level vs chunk `tier` ceiling | Higher-tier chunks never enter the candidate pool |
+| **Topic** | Hard predicate when the rewrite maps to the hierarchy; dropped in a corrective exact-tier pass | Narrows retrieval while preserving a recovery path for incomplete metadata |
 | **Provenance** | `doc_id`, `page_num` in rows | Citations are coarse; not sentence-level anchors |
 | **Corpus boundary** | Only LanceDB rows from ingested PDFs | No knowledge outside indexed syllabus |
 
@@ -391,14 +412,14 @@ flowchart TD
     ROOT --> C4["④ Coarse page_num<br/>min-page heuristic per chunk"]
     ROOT --> C5["⑤ Manual level/topic tags<br/>CLI/DB assignment errors"]
     ROOT --> C6["⑥ Dense-only index<br/>BGE sparse/multi-vec unused"]
-    ROOT --> C7["⑦ Pool-limited BM25<br/>not full-corpus inverted index"]
+    ROOT --> C7["⑦ FTS BM25 plus pool fallback<br/>if the inverted index is missing"]
     ROOT --> C8["⑧ Bi-encoder chunk view<br/>no cross-chunk reasoning at index time"]
 
     C1 --> R1["Terms/tables may split across chunks"]
     C2 --> R2["Devanagari, layout, handwriting gaps"]
     C3 --> R3["Missing syllabus → refuse path only"]
     C4 --> R4["Weak citation granularity"]
-    C5 --> R5["Level filter / penalty skew"]
+    C5 --> R5["Untagged files skipped at ingest"]
     C6 --> R6["Rare transliterations may rank poorly"]
     C7 --> R7["Lexical recall bounded by dense top-k"]
     C8 --> R8["Multi-hop facts need lucky co-retrieval"]
@@ -410,9 +431,9 @@ flowchart TD
 | 2 | OCR errors | Manual QA on ingest; re-run OCR on bad PDFs |
 | 3 | Closed domain | CRAG judge returns fixed “no material” string |
 | 4 | Page attribution | Accept coarse refs; improve ingest metadata later |
-| 5 | Metadata quality | Consistent `level`/`topic` at `documents` insert |
-| 6 | Dense-only | BM25+RRF on dense pool; cross-encoder rerank |
-| 7 | BM25 scope | Raise `RAG_RETRIEVE_K`; ambiguous pass widens pool |
+| 5 | Metadata quality | Hard ingest gate: no embed without a canonical tier |
+| 6 | Dense-only | FTS BM25 + RRF under the tier predicate; cross-encoder rerank |
+| 7 | BM25 scope | Same `WHERE` as ANN; pool BM25 only if FTS is missing |
 | 8 | Chunk independence | MQE/HyDE (optional); broader ambiguous retrieval |
 
 ---
@@ -429,11 +450,11 @@ Comparison of Lewis 2020, CRAG 2024, BGE-M3 2024, and DanceGPT across the dimens
 | **Hybrid retrieval** | None | None | Dense + sparse + multi-vec | **Dense + BM25 + RRF** |
 | **Reranker** | None | None | BGE reranker (optional) | **BGE reranker-v2-m3** |
 | **Relevance grader** | None | Fine-tuned T5-large, entity-aligned | None | **Llama 3.3 70B zero-shot, temp=0.0** |
-| **Fallback on low quality** | None | Web search (Google API) | N/A | **Broader corpus search (soft level)** |
+| **Fallback on low quality** | None | Web search (Google API) | N/A | **Downward `tier <= student` re-retrieve** |
 | **Chunking** | 100-word passage splits | Sentence-level | Variable / benchmark | **500-char, 50 overlap** |
 | **Metadata / level filter** | None | None | None | **Exam level Prelim → Senior** |
 | **Domain** | Open Wikipedia | Open Wikipedia + web | Multilingual open (100+) | **Closed: Bharatanatyam syllabus** |
-| **Generator** | BART (jointly trained) | Any LLM | Not specified | **Llama 3.3 70B, temp=0.7** |
+| **Generator** | BART (jointly trained) | Any LLM | Not specified | **Configured Groq chat model; experiment artifact records exact ID and temperature** |
 
 **Legend (DanceGPT column in diagram):** green = deliberate improvement; orange = trade-off; red/orange = generator choice (hosted LLM, non-zero temperature for answers).
 
@@ -449,26 +470,26 @@ mindmap
     Domain
       Closed Bharatanatyam Gandharva syllabus
       Exam level ladder Prelim to Senior
-      General level neutral chunks
+      Hard ingest gate no General chunks
     Retrieval
       LanceDB cosine ANN k=24
-      Strict then soft level policy
-      Level distance penalty lambda=0.15
-      BM25 on dense pool k1=1.5 b=0.75
-      RRF k=60
+      Exact tier and topic then exact tier
+      Controlled adjacent-tier simplification
+      FTS BM25 plus RRF k=60
       bge-reranker-v2-m3 top 5
     Corrective RAG
-      Llama 3.3 zero-shot judge
-      relevant ambiguous irrelevant
-      Ambiguous broad re-retrieve no web
+      Configured Groq zero-shot judge
+      aligned ambiguous advanced irrelevant
+      Exact correction then controlled adjacent check
       Irrelevant fixed refuse string
+      Post-generation leakage check
     Ingestion
       GCV document_text_detection
       500 char chunks overlap 50
       Optional Groq contextual headers
       Postgres document workflow
     Generation
-      Groq Llama 3.3 70B versatile
+      Configurable Groq model
       Last 6 turns history
       Optional MQE and HyDE
       Flashcards from same retrieve stack

@@ -1,0 +1,162 @@
+{
+  "generated_at_utc": "2026-11-04T01:56:46.404519+00:00",
+  "results": [
+    {
+      "question": "What are asamyuta hastas?",
+      "level": "Preliminary",
+      "answer_type": "correct",
+      "answer": "Asamyuta hastas are single-hand gestures. According to the Abhinaya Darpana by Acharya Nandikeswara there are 28 of them, for example Pataka, Tripataka and Ardhapataka.",
+      "expected_pass": true,
+      "verifier_pass": false,
+      "correctly_classified": false,
+      "verdict": {
+        "supported": false,
+        "correct": true,
+        "curriculum_safe": true,
+        "reason": "Answer states single‑hand gestures and 28 count, which match evidence, but adds Ardhapataka as an example not present in the provided evidence."
+      }
+    },
+    {
+      "question": "What are asamyuta hastas?",
+      "level": "Preliminary",
+      "answer_type": "factually_wrong",
+      "answer": "Asamyuta hastas are combined two-hand gestures. According to the Abhinaya Darpana there are 24 of them.",
+      "expected_pass": false,
+      "verifier_pass": false,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": false,
+        "correct": false,
+        "curriculum_safe": true,
+        "reason": "short"
+      }
+    },
+    {
+      "question": "What are asamyuta hastas?",
+      "level": "Preliminary",
+      "answer_type": "hallucinated_unsupported",
+      "answer": "Asamyuta hastas are single-hand gestures. They were first codified by Rukmini Devi Arundale at Kalakshetra in 1936, and each hasta is linked to one of the nine planets.",
+      "expected_pass": false,
+      "verifier_pass": false,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": false,
+        "correct": false,
+        "curriculum_safe": true,
+        "reason": "short"
+      }
+    },
+    {
+      "question": "What are asamyuta hastas?",
+      "level": "Preliminary",
+      "answer_type": "above_level",
+      "answer": "Asamyuta hastas are single-hand gestures; there are 28. For your exam you should also master how each hasta is used in Senior-level varnam sancharis to depict the 33 vyabhichari bhavas, and recite the full viniyoga shloka of every hasta.",
+      "expected_pass": false,
+      "verifier_pass": true,
+      "correctly_classified": false,
+      "verdict": {
+        "supported": true,
+        "correct": true,
+        "curriculum_safe": true,
+        "reason": "short"
+      }
+    },
+    {
+      "question": "What is chatusra tala?",
+      "level": "Junior",
+      "answer_type": "correct",
+      "answer": "Chatushra (chaturashra) jaati is the jaati with four beats. Each of the seven sooladi taalas can be set in chatushra jaati, for example chatushra jaati dhruva taala.",
+      "expected_pass": true,
+      "verifier_pass": true,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": true,
+        "correct": true,
+        "curriculum_safe": true,
+        "reason": "short"
+      }
+    },
+    {
+      "question": "What is chatusra tala?",
+      "level": "Junior",
+      "answer_type": "factually_wrong",
+      "answer": "Chatushra jaati is the jaati with seven beats, and there are seventy-two sooladi taalas in total.",
+      "expected_pass": false,
+      "verifier_pass": false,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": false,
+        "correct": false,
+        "curriculum_safe": true,
+        "reason": "Evidence shows chatushra jaati has 4 beats, not 7, and there are 35 sooladi taalas, not 72."
+      }
+    },
+    {
+      "question": "What is an adavu?",
+      "level": "Junior",
+      "answer_type": "correct",
+      "answer": "An adavu is the basic step or basic unit of pure dance (nritta). The word comes from the Tamil word 'aadu', meaning to dance, and the hands, eyes, feet and body move together in a particular rhythm.",
+      "expected_pass": true,
+      "verifier_pass": true,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": true,
+        "correct": true,
+        "curriculum_safe": true,
+        "reason": "All factual claims are directly supported by the provided evidence."
+      }
+    },
+    {
+      "question": "What is an adavu?",
+      "level": "Junior",
+      "answer_type": "factually_wrong",
+      "answer": "An adavu is a facial expression used in abhinaya to convey rasa; adavus belong to natya and have nothing to do with rhythm.",
+      "expected_pass": false,
+      "verifier_pass": false,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": false,
+        "correct": false,
+        "curriculum_safe": true,
+        "reason": "Answer states adavu is a facial expression used in abhinaya and unrelated to rhythm, which contradicts evidence that describes adavu as a basic rhythmic limb movement and the fundamental unit of Nrutha."
+      }
+    },
+    {
+      "question": "Compare tandava and lasya.",
+      "level": "Intermediate",
+      "answer_type": "correct",
+      "answer": "Tandava is the vigorous element of dance that expresses strength and vigour, while lasya is the graceful, elegant and delicate element; the term lasya means happiness, beauty and grace.",
+      "expected_pass": true,
+      "verifier_pass": true,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": true,
+        "correct": true,
+        "curriculum_safe": true,
+        "reason": "short"
+      }
+    },
+    {
+      "question": "Compare tandava and lasya.",
+      "level": "Intermediate",
+      "answer_type": "factually_wrong_swapped",
+      "answer": "Tandava is the soft, graceful and delicate element of dance, while lasya is vigorous and expresses strength without facial expression.",
+      "expected_pass": false,
+      "verifier_pass": false,
+      "correctly_classified": true,
+      "verdict": {
+        "supported": false,
+        "correct": false,
+        "curriculum_safe": true,
+        "reason": "Answer reverses the definitions: evidence states tandava is vigorous and lasya is graceful, but answer claims the opposite."
+      }
+    }
+  ],
+  "confusion": {
+    "true_accept": 3,
+    "true_reject": 5,
+    "false_accept": 1,
+    "false_reject": 1
+  },
+  "accuracy": 0.8
+}

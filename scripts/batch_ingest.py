@@ -46,7 +46,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "ai"))
 from contextual import enrich_chunks_for_indexing  # noqa: E402
 from embeddings import EmbeddingService  # noqa: E402
 from lancedb_client import LanceDBClient  # noqa: E402
+from curriculum import infer_cognitive_demand, infer_subtopic, topic_parent  # noqa: E402
 from syllabus_topics import TOPIC_RULES  # noqa: E402
+from tiers import InvalidTierError, canonical_level, validate_level  # noqa: E402
 
 LANCEDB_PATH = os.getenv("LANCEDB_PATH", str(PROJECT_ROOT / "data" / "lancedb"))
 
@@ -66,6 +68,22 @@ def is_question_paper(path: Path) -> bool:
     return bool(QP_PDF_RE.match(path.name))
 
 
+def load_level_overrides() -> dict:
+    # Keys are path prefixes (absolute or relative) mapped to a canonical exam
+    # level: Preliminary | Junior | Intermediate | Senior.
+    path = PROJECT_ROOT / "data" / "level_overrides.json"
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        print(f"WARNING: invalid JSON in {path}")
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k): str(v) for k, v in data.items()}
+
+
 def infer_level(path: Path) -> str:
     s = str(path).lower()
     if "prarambhika" in s:
@@ -78,6 +96,18 @@ def infer_level(path: Path) -> str:
         return "Senior"
     if "first year" in s or "second year" in s or "third year" in s:
         return "Junior"
+    overrides = load_level_overrides()
+    path_s = str(path)
+    try:
+        rel_s = path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        rel_s = path_s
+    for prefix in sorted(overrides, key=len, reverse=True):
+        if path_s.startswith(prefix) or rel_s.startswith(prefix) or prefix in path_s:
+            try:
+                return canonical_level(overrides[prefix])
+            except InvalidTierError:
+                continue
     return "General"
 
 
@@ -200,8 +230,17 @@ def process_one_file(
     doc_id = str(uuid.uuid4())
     level = infer_level(path)
     topic = infer_topic(path)
+    try:
+        tier = validate_level(level)
+    except InvalidTierError:
+        print(
+            f"\n--- SKIP {rel_name}: no canonical exam tier "
+            "(need Preliminary, Junior, Intermediate, or Senior; "
+            "set a folder name or data/level_overrides.json) ---"
+        )
+        return False
 
-    print(f"\n--- {rel_name} (doc_id={doc_id}) level={level} topic={topic} ---")
+    print(f"\n--- {rel_name} (doc_id={doc_id}) level={level} tier={tier} topic={topic} ---")
 
     try:
         if path.suffix.lower() == ".pdf":
@@ -238,14 +277,21 @@ def process_one_file(
 
     lance_records = []
     for chunk_val, vector in zip(text_chunks, vectors):
+        demand = infer_cognitive_demand(f"{rel_name} {chunk_val}")
         lance_records.append({
             "id": str(uuid.uuid4()),
             "doc_id": doc_id,
             "page_num": min_page,
             "text": chunk_val,
             "vector": vector,
-            "level": level or "",
+            "level": level,
             "topic": topic or "",
+            "tier": tier,
+            "subtopic": infer_subtopic(f"{rel_name} {chunk_val}", topic or ""),
+            "syllabus_unit": topic_parent(topic or "") or (topic or ""),
+            "difficulty": level,
+            "source": str(path.resolve()),
+            "cognitive_demand": demand,
         })
 
     lancedb.upsert_chunks(lance_records)
@@ -298,6 +344,7 @@ def main() -> None:
             print(f"  FATAL: {e}")
             failed += 1
 
+    lancedb.ensure_fts_index()
     total = lancedb.count()
     print(f"\n=== Done === success={ok} failed={failed} total LanceDB rows={total}")
 

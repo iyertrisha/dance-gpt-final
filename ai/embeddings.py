@@ -1,4 +1,6 @@
+import os
 from typing import List
+
 from sentence_transformers import SentenceTransformer
 
 
@@ -13,7 +15,10 @@ class EmbeddingService:
 
     def __init__(self):
         if EmbeddingService._model is None:
-            EmbeddingService._model = SentenceTransformer("BAAI/bge-m3")
+            name = os.environ.get("RAG_EMBEDDING_MODEL", "BAAI/bge-m3")
+            revision = os.environ.get("RAG_EMBEDDING_REVISION")
+            kwargs = {"revision": revision} if revision else {}
+            EmbeddingService._model = SentenceTransformer(name, **kwargs)
 
     @property
     def dimension(self) -> int:

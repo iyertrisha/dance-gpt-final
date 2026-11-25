@@ -13,16 +13,21 @@ export default function SignupPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [level, setLevel] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!level) {
+      setError("Choose your exam level");
+      return;
+    }
     setLoading(true);
 
     try {
-      await authApi.signup(email, password, "General");
+      await authApi.signup(email, password, level);
       router.push("/login");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
@@ -80,6 +85,25 @@ export default function SignupPage() {
                   placeholder="At least 6 characters"
                 />
                 <p className="mt-1 text-xs text-muted-foreground">Minimum 6 characters.</p>
+              </div>
+
+              <div>
+                <label htmlFor="level" className="block text-sm font-medium text-slate-300">
+                  Exam level
+                </label>
+                <select
+                  id="level"
+                  required
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-border bg-muted px-3 py-2.5 text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/40"
+                >
+                  <option value="">Select your Gandharva exam</option>
+                  <option value="Preliminary">Preliminary (Prarambhika)</option>
+                  <option value="Junior">Junior (Praveshika)</option>
+                  <option value="Intermediate">Intermediate (Madhyama)</option>
+                  <option value="Senior">Senior (Visharad)</option>
+                </select>
               </div>
             </div>
 

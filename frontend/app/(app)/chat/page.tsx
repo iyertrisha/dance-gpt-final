@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, FormEvent } from "react";
+import { useState, useEffect, useRef, FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, chatApi } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -20,6 +20,35 @@ interface SessionRow {
   id: string;
   title: string;
   created_at: string;
+}
+
+function tutorText(text: string): ReactNode[] {
+  const lines = text.split("\n");
+  const nodes: ReactNode[] = [];
+  lines.forEach((rawLine, lineIndex) => {
+    if (lineIndex > 0) nodes.push("\n");
+    const bullet = rawLine.match(/^(\s*)[*-]\s+(.*)$/);
+    const line = bullet ? `${bullet[1]}• ${bullet[2]}` : rawLine;
+    const pattern = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|__([^_\n]+)__/g;
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+    let piece = 0;
+    while ((match = pattern.exec(line)) !== null) {
+      if (match.index > cursor) {
+        nodes.push(line.slice(cursor, match.index).replaceAll("*", ""));
+      }
+      const inner = (match[1] ?? match[2] ?? match[3]).replaceAll("*", "");
+      nodes.push(
+        <strong key={`${lineIndex}-${piece}`} className="font-semibold">
+          {inner}
+        </strong>
+      );
+      piece += 1;
+      cursor = match.index + match[0].length;
+    }
+    if (cursor < line.length) nodes.push(line.slice(cursor).replaceAll("*", ""));
+  });
+  return nodes;
 }
 
 function LoadingBubble() {
@@ -300,7 +329,7 @@ export default function ChatPage() {
                           msg.role === "assistant" && "text-slate-200"
                         )}
                       >
-                        {msg.content}
+                        {msg.role === "assistant" ? tutorText(msg.content) : msg.content}
                       </p>
                     </div>
                   </div>

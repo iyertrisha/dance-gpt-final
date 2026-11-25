@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="464" viewBox="0 0 1000 464" role="img">
+<style>
+  text { font-family: Arial, Helvetica, sans-serif; fill: #202020; }
+  .title { font-size: 24px; font-weight: 700; }
+  .subtitle { font-size: 14px; fill: #666666; }
+  .label { font-size: 15px; }
+  .value { font-size: 14px; font-weight: 700; }
+  .small { font-size: 12px; fill: #666666; }
+  .boxTitle { font-size: 15px; font-weight: 700; }
+  .boxText { font-size: 12px; }
+</style>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="28" y="38" class="title">Corpus metadata and uniqueness quality</text>
+<text x="28" y="65" class="subtitle">Percentage of indexed chunks or documents satisfying each property</text>
+<text x="233" y="120" text-anchor="end" class="label">Tier</text>
+<rect x="245" y="104" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="104" width="655.00" height="23" fill="#548235"/>
+<text x="909.00" y="121" class="value">100%</text>
+<text x="233" y="162" text-anchor="end" class="label">Topic</text>
+<rect x="245" y="146" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="146" width="655.00" height="23" fill="#548235"/>
+<text x="909.00" y="163" class="value">100%</text>
+<text x="233" y="204" text-anchor="end" class="label">Cognitive demand</text>
+<rect x="245" y="188" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="188" width="655.00" height="23" fill="#548235"/>
+<text x="909.00" y="205" class="value">100%</text>
+<text x="233" y="246" text-anchor="end" class="label">Subtopic</text>
+<rect x="245" y="230" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="230" width="205.67" height="23" fill="#ED7D31"/>
+<text x="459.67" y="247" class="value">31.4%</text>
+<text x="233" y="288" text-anchor="end" class="label">Source provenance</text>
+<rect x="245" y="272" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="272" width="0.00" height="23" fill="#C00000"/>
+<text x="254.00" y="289" class="value">0%</text>
+<text x="233" y="330" text-anchor="end" class="label">PostgreSQL document linkage</text>
+<rect x="245" y="314" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="314" width="0.00" height="23" fill="#C00000"/>
+<text x="254.00" y="331" class="value">0%</text>
+<text x="233" y="372" text-anchor="end" class="label">Unique text rows</text>
+<rect x="245" y="356" width="655" height="23" fill="#E7E6E6"/>
+<rect x="245" y="356" width="552.82" height="23" fill="#ED7D31"/>
+<text x="806.82" y="373" class="value">84.4%</text>
+<text x="28" y="444" class="small">Source: research/artifacts/dataset_audit.json; percentages are derived from 539 indexed chunks and 32 document IDs.</text>
+</svg>

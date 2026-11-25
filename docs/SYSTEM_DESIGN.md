@@ -1,5 +1,10 @@
 # Final System Design: Bharatanatyam Gandharva Study Helper
 
+> **Historical design document.** This records the original implementation
+> plan and contains obsolete choices such as DeepSeek. The implemented system
+> is documented in `ARCHITECTURE.md`; research claims and experiment settings
+> are governed by `RESEARCH_READINESS.md` and `EXPERIMENT_PROTOCOL.md`.
+
 ---
 
 ## Confirmed tech stack

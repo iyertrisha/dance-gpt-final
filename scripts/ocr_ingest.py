@@ -4,7 +4,7 @@ OCR ingestion script.
 Sends scanned PDFs to Google Cloud Vision and saves the extracted text.
 
 Usage:
-    python scripts/ocr_ingest.py <pdf_filename> [level] [topic]
+    python scripts/ocr_ingest.py <pdf_filename> <level> [topic]
 
 Example:
     python scripts/ocr_ingest.py preliminary_tala.pdf Preliminary Tala
@@ -152,12 +152,20 @@ def insert_document(doc_id: str, pdf_path: Path, ocr_path: Path, level: str, top
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python scripts/ocr_ingest.py <pdf_filename> [level] [topic]")
+    if len(sys.argv) < 3:
+        print("Usage: python scripts/ocr_ingest.py <pdf_filename> <level> [topic]")
+        print("Level must be Preliminary, Junior, Intermediate, or Senior.")
         sys.exit(1)
 
+    sys.path.insert(0, str(PROJECT_ROOT / "ai"))
+    from tiers import InvalidTierError, canonical_level  # noqa: E402
+
     pdf_file = sys.argv[1]
-    level = sys.argv[2] if len(sys.argv) > 2 else "Preliminary"
+    try:
+        level = canonical_level(sys.argv[2])
+    except InvalidTierError as e:
+        print(f"ERROR: {e}")
+        sys.exit(1)
     topic = sys.argv[3] if len(sys.argv) > 3 else "General"
 
     pdf_path = UPLOADS_DIR / pdf_file

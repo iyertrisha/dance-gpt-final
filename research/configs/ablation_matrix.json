@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "All configurations retain the hard curriculum metadata filter; removing it would violate the safety contract.",
+    "Set RAG_GENERATION_TEMPERATURE=0 and RAG_SEED for repeatability where the provider supports seeded decoding.",
+    "Run at least three trials because hosted model outputs can still vary."
+  ],
+  "configurations": {
+    "dense": {
+      "RAG_ENABLE_HYBRID_RRF": "0",
+      "RAG_ENABLE_RERANK": "0",
+      "RAG_ENABLE_CRAG": "0",
+      "RAG_ENABLE_ANSWER_VERIFY": "0"
+    },
+    "hybrid": {
+      "RAG_ENABLE_HYBRID_RRF": "1",
+      "RAG_ENABLE_RERANK": "0",
+      "RAG_ENABLE_CRAG": "0",
+      "RAG_ENABLE_ANSWER_VERIFY": "0"
+    },
+    "hybrid_rerank": {
+      "RAG_ENABLE_HYBRID_RRF": "1",
+      "RAG_ENABLE_RERANK": "1",
+      "RAG_ENABLE_CRAG": "0",
+      "RAG_ENABLE_ANSWER_VERIFY": "0"
+    },
+    "full": {
+      "RAG_ENABLE_HYBRID_RRF": "1",
+      "RAG_ENABLE_RERANK": "1",
+      "RAG_ENABLE_CRAG": "1",
+      "RAG_ENABLE_ANSWER_VERIFY": "1"
+    }
+  }
+}

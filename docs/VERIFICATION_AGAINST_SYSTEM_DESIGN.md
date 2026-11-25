@@ -1,5 +1,10 @@
 # Verification: Implementation vs Final System Design
 
+> **Archived snapshot.** This file predates the implemented RAG, OCR,
+> flashcard, notes, curriculum-gate, and answer-verifier work and must not be
+> used as a current verification report. See `ARCHITECTURE.md` for the live
+> design and `RESEARCH_READINESS.md` for the current evidence audit.
+
 This document summarizes how the current codebase aligns with the **Final System Design** and what was fixed or is still pending.
 
 ---

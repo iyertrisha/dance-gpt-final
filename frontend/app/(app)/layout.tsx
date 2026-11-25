@@ -107,9 +107,35 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <p className="hidden max-w-[14rem] truncate text-xs text-muted-foreground md:block lg:max-w-xs">
-            {user.email} · {user.level}
-          </p>
+          <div className="hidden min-w-0 items-center gap-2 text-xs text-muted-foreground md:flex">
+            <span className="max-w-[10rem] truncate lg:max-w-xs">{user.email}</span>
+            <label className="sr-only" htmlFor="exam-level">
+              Exam level
+            </label>
+            <select
+              id="exam-level"
+              value={user.level}
+              onChange={async (e) => {
+                const next = e.target.value;
+                try {
+                  const updated = await authApi.updateLevel(next);
+                  setUser({ email: updated.email, level: updated.level });
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+              className="rounded-md border border-border bg-muted px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring/40"
+            >
+              {["Preliminary", "Junior", "Intermediate", "Senior"].map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+              {!["Preliminary", "Junior", "Intermediate", "Senior"].includes(user.level) ? (
+                <option value={user.level}>{user.level}</option>
+              ) : null}
+            </select>
+          </div>
         </div>
         <Button type="button" variant="secondary" size="sm" onClick={logout}>
           Logout

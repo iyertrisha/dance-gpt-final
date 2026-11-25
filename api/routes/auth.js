@@ -6,6 +6,16 @@ const requireAuth = require("../middleware/session");
 
 const router = express.Router();
 
+const EXAM_LEVELS = ["Preliminary", "Junior", "Intermediate", "Senior"];
+
+function canonicalExamLevel(level) {
+  if (typeof level !== "string") {
+    return null;
+  }
+  const match = EXAM_LEVELS.find((name) => name.toLowerCase() === level.trim().toLowerCase());
+  return match || null;
+}
+
 // POST /auth/signup
 router.post("/signup", async (req, res) => {
   try {
@@ -13,6 +23,13 @@ router.post("/signup", async (req, res) => {
 
     if (!email || !password || !level) {
       return res.status(400).json({ error: "Email, password, and level are required" });
+    }
+
+    const examLevel = canonicalExamLevel(level);
+    if (!examLevel) {
+      return res.status(400).json({
+        error: "Level must be Preliminary, Junior, Intermediate, or Senior",
+      });
     }
 
     // Check if user already exists
@@ -33,7 +50,7 @@ router.post("/signup", async (req, res) => {
       `INSERT INTO users (id, email, password_hash, level, created_at)
        VALUES ($1, $2, $3, $4, NOW())
        RETURNING id, email, level, created_at`,
-      [uuidv4(), email, passwordHash, level]
+      [uuidv4(), email, passwordHash, examLevel]
     );
 
     res.status(201).json({
@@ -128,6 +145,33 @@ router.get("/me", requireAuth, (req, res) => {
     email: req.user.email,
     level: req.user.level,
   });
+});
+
+// PATCH /auth/me
+router.patch("/me", requireAuth, async (req, res) => {
+  try {
+    const examLevel = canonicalExamLevel(req.body?.level);
+    if (!examLevel) {
+      return res.status(400).json({
+        error: "Level must be Preliminary, Junior, Intermediate, or Senior",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE users SET level = $1 WHERE id = $2
+       RETURNING id, email, level`,
+      [examLevel, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Update level error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 module.exports = router;

@@ -64,6 +64,12 @@ export const authApi = {
 
   me: () =>
     fetchApi<{ id: string; email: string; level: string }>("/auth/me"),
+
+  updateLevel: (level: string) =>
+    fetchApi<{ id: string; email: string; level: string }>("/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify({ level }),
+    }),
 };
 
 // Chat API

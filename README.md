@@ -1,12 +1,16 @@
 # DanceGPT
 
-**DanceGPT** is an AI-powered study companion for Bharatanatyam **Gandharva Junior and Senior** theory exams. It brings syllabus-grounded tutoring, pre-made flashcards, AI-generated study cards, personal notes, and a curated notes archive into one place.
+**DanceGPT** is an AI-powered study companion for Bharatanatyam **Gandharva
+Preliminary, Junior, Intermediate, and Senior** theory exams. It brings
+syllabus-grounded tutoring, pre-made flashcards, AI-generated study cards,
+personal notes, and a curated notes archive into one place.
 
-To our knowledge, this is the first attempt at a dedicated **DanceGPT-style exam helper** focused specifically on Junior and Senior Bharatanatyam Gandharva preparation.
+This repository is a research prototype. Novelty and performance claims must
+be supported by the evaluation protocol and artifacts described below.
 
 ## What it does
 
-- **AI Tutor** — Ask exam-style questions and get answers grounded in indexed syllabus material (RAG over LanceDB + Groq LLM).
+- **AI Tutor** — Ask exam-style questions and get answers grounded in indexed syllabus material (RAG over LanceDB + Gemini).
 - **Syllabus Flashcards** — Pre-loaded Junior and Senior decks by topic (Adavus, Tala, Abhinaya, Navarasa, and more).
 - **AI Flashcard Generator** — Create new decks from any topic using retrieved syllabus context.
 - **My Notes** — Save and edit your own study notes in the app.
@@ -18,7 +22,7 @@ To our knowledge, this is the first attempt at a dedicated **DanceGPT-style exam
 |--------|--------|
 | Frontend | Next.js, React, Tailwind CSS |
 | API | Node.js, Express, PostgreSQL |
-| AI service | FastAPI, LanceDB, BGE-M3 embeddings, Groq (Llama 3.3 70B) |
+| AI service | FastAPI, LanceDB, BGE-M3 embeddings, BGE reranker, Gemini (`gemini-flash-lite-latest`) |
 | Data | Postgres (users, chat, flashcards) + LanceDB (syllabus chunks) |
 
 For the full architecture, model stack, and RAG pipeline details, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -28,7 +32,7 @@ For the full architecture, model stack, and RAG pipeline details, see [`docs/ARC
 - **Node.js** 18+
 - **Python** 3.10+
 - **PostgreSQL** (via Docker, or a local install)
-- **Groq API key** — [console.groq.com](https://console.groq.com) (required for chat and AI flashcards)
+- **Gemini API key** — [aistudio.google.com](https://aistudio.google.com) (required for chat and AI flashcards)
 
 Optional (for OCR / re-indexing syllabus PDFs):
 
@@ -47,7 +51,8 @@ cp .env.example .env
 Edit `.env` and set at minimum:
 
 ```env
-GROQ_API_KEY=your_groq_key_here
+GEMINI_API_KEY=your_gemini_key_here
+GEMINI_MODEL=gemini-flash-lite-latest
 DATABASE_URL=postgresql://dancegpt:dancegpt@127.0.0.1:5433/dancegpt
 AI_SERVICE_URL=http://127.0.0.1:8000
 ```
@@ -111,7 +116,9 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000**, sign up, choose your exam level (**Junior** or **Senior**), and start studying.
+Open **http://localhost:3000**, sign up, choose your exam level
+(**Preliminary**, **Junior**, **Intermediate**, or **Senior**), and start
+studying.
 
 ## Running everything (summary)
 
@@ -152,7 +159,7 @@ cd api
 npm run seed:template-decks
 ```
 
-Requires `GROQ_API_KEY`, LanceDB indexed content, and migration `003` applied.
+Requires `GEMINI_API_KEY`, LanceDB indexed content, and migration `003` applied.
 
 ## Project layout
 
@@ -172,12 +179,37 @@ danceGpt/
 
 | Issue | Fix |
 |-------|-----|
-| `502` on chat or flashcards | Ensure the AI service is running on port 8000 and `GROQ_API_KEY` is set in `.env`. |
+| `502` on chat or flashcards | Ensure the AI service is running on port 8000 and `GEMINI_API_KEY` is set in `.env`. |
 | API cannot reach AI | Use `AI_SERVICE_URL=http://127.0.0.1:8000` (not `localhost`) if Docker also uses port 8000. |
 | No syllabus flashcards | Run migration `004_seed_template_flashcards.sql`. |
 | Empty / weak tutor answers | Confirm `data/lancedb/` has indexed chunks; re-run `chunk_and_index.py` if needed. |
 | Postgres connection failed | Check `DATABASE_URL` port (`5433` for Docker, `5432` for local). |
 
+## Research evaluation
+
+The architecture is implemented, but the current corpus and benchmark are not
+yet publication-ready. Start with:
+
+- [`docs/RESEARCH_READINESS.md`](docs/RESEARCH_READINESS.md) — prioritized
+  submission blockers and completed improvements.
+- [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md) — corpus composition,
+  provenance gaps, rights, and limitations.
+- [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) — baselines,
+  ablations, metrics, statistics, and human evaluation.
+- [`research/README.md`](research/README.md) — benchmark/config/artifact
+  inventory and commands.
+
+Quick checks:
+
+```bash
+ai/.venv/bin/python scripts/audit_research_dataset.py
+ai/.venv/bin/python scripts/evaluate_research.py --validate-only
+ai/.venv/bin/python -m pytest ai/tests -q
+```
+
 ## License
 
-Academic / project use — adjust as needed for your submission or deployment.
+No source-code license or dataset redistribution license has been selected.
+All rights remain with their respective owners. Resolve software licensing and
+source-document permissions before public artifact release; see
+[`docs/DATASET_CARD.md`](docs/DATASET_CARD.md).

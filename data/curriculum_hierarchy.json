@@ -1,0 +1,40 @@
+{
+  "topics": {
+    "Adavus": {"parent": "Technique", "subtopics": ["Natta", "Mettu", "Kuditta"]},
+    "Aharya Abhinaya": {"parent": "Abhinaya", "subtopics": ["Costume", "Makeup"]},
+    "Abhinaya": {"parent": "Performance", "subtopics": ["Angika", "Vachika", "Aharya", "Satvika"]},
+    "Bhagavatamela": {"parent": "Dance Forms", "subtopics": []},
+    "Dasi Attam": {"parent": "Dance Forms", "subtopics": []},
+    "Folk Dances": {"parent": "Dance Forms", "subtopics": []},
+    "Classical Dances": {"parent": "Dance Forms", "subtopics": []},
+    "Dance Forms": {"parent": "Theory", "subtopics": []},
+    "Tala": {"parent": "Theory", "subtopics": ["Angas", "Jatis", "Chatusra"]},
+    "Tandava Lasya": {"parent": "Theory", "subtopics": ["Tandava", "Lasya"]},
+    "Tanjavur Quartet": {"parent": "History", "subtopics": []},
+    "Music and Instruments": {"parent": "Music", "subtopics": ["Nattuvangam", "Mridangam"]},
+    "Dance Sculptures": {"parent": "History", "subtopics": []},
+    "Dance Items": {"parent": "Repertoire", "subtopics": ["Alarippu", "Jatiswaram", "Varnam", "Tillana"]},
+    "Preceptors": {"parent": "History", "subtopics": []},
+    "Treatises": {"parent": "Theory", "subtopics": ["Natya Shastra", "Abhinaya Darpana"]},
+    "Exercises": {"parent": "Technique", "subtopics": []},
+    "Sabha": {"parent": "History", "subtopics": []},
+    "Mudras": {"parent": "Abhinaya", "subtopics": ["Asamyuta", "Samyuta"]},
+    "Bhedas": {"parent": "Technique", "subtopics": ["Shiro", "Drishti", "Greeva"]},
+    "Bharatanatyam": {"parent": "Theory", "subtopics": []}
+  },
+  "aliases": {
+    "Chatusra": ["chatushra", "chaturashra", "chathurasra", "chathurashra", "chaturasra"],
+    "Asamyuta": ["asamyukta", "asamyukto"],
+    "Samyuta": ["samyukta", "samyuktha"],
+    "Natya Shastra": ["natyashastra", "natya sastra"],
+    "Tillana": ["thillana"],
+    "Jatiswaram": ["jathiswaram"],
+    "Alarippu": ["alaripu"],
+    "Drishti": ["drushti", "dristi"],
+    "Greeva": ["griva"],
+    "Shiro": ["shirobheda"],
+    "Jatis": ["jati", "jathi", "jaathi"],
+    "Angas": ["anga"],
+    "Nattuvangam": ["natuvangam"]
+  }
+}

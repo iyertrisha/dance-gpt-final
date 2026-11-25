@@ -1,29 +1,35 @@
 """
 Optional contextual enrichment at index time: one short document summary prepended to every chunk.
 
-Requires GROQ_API_KEY when enabled (set CONTEXTUAL_CHUNKING=1). Re-run chunk_and_index.py or
+Requires GEMINI_API_KEY when enabled (set CONTEXTUAL_CHUNKING=1). Re-run chunk_and_index.py or
 batch_ingest.py after enabling to rebuild LanceDB rows; existing vectors remain unchanged until reindexed.
 """
 
 import os
-from typing import List
+from pathlib import Path
+from typing import List, Tuple
 
+from dotenv import load_dotenv
 from openai import OpenAI
 
-GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-_DEFAULT_MODEL = "llama-3.3-70b-versatile"
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(_REPO_ROOT / ".env")
+load_dotenv()
+
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+_DEFAULT_MODEL = "gemini-flash-lite-latest"
 
 
 def _truthy(name: str, default: str = "0") -> bool:
     return os.environ.get(name, default).lower() in ("1", "true", "yes", "on")
 
 
-def _client() -> OpenAI:
-    key = os.environ.get("GROQ_API_KEY")
+def _client() -> Tuple[OpenAI, str]:
+    key = os.environ.get("GEMINI_API_KEY")
     if not key:
-        raise RuntimeError("GROQ_API_KEY is required for contextual chunking")
-    model = os.environ.get("GROQ_MODEL", _DEFAULT_MODEL)
-    return OpenAI(api_key=key, base_url=GROQ_BASE_URL), model
+        raise RuntimeError("GEMINI_API_KEY is required for contextual chunking")
+    model = os.environ.get("GEMINI_MODEL", _DEFAULT_MODEL)
+    return OpenAI(api_key=key, base_url=GEMINI_BASE_URL), model
 
 
 def document_context_header(full_text: str, max_doc_chars: int = 8000) -> str:
