@@ -17,7 +17,7 @@ Usage:
   python scripts/generate_syllabus_decks.py
   python scripts/generate_syllabus_decks.py --force
 
-From api/: npm run seed:template-decks
+From backend/: npm run seed:template-decks
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def _ensure_preflight(conn) -> None:
         )
         if cur.fetchone() is None:
             _fail(
-                "Column flashcard_decks.is_template is missing. Apply api/db/migrations/003_template_decks.sql."
+                "Column flashcard_decks.is_template is missing. Apply backend/db/migrations/003_template_decks.sql."
             )
 
 

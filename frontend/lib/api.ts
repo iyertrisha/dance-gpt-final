@@ -29,7 +29,7 @@ async function fetchApi<T>(
     });
   } catch {
     throw new Error(
-      `Cannot reach the API at ${API_BASE_URL}. Start Postgres (docker compose up -d), then run: cd api && npm run dev`
+      `Cannot reach the API at ${API_BASE_URL}. Start Postgres (docker compose up -d), then run: cd backend && npm run dev`
     );
   }
 

@@ -62,7 +62,7 @@ flowchart TD
 
     S6 -- AMBIGUOUS --> S3
     S6 -- "IRRELEVANT → corrective: drop topic clause, re-retrieve" --> S3
-    S6 -- "Intermediate / Senior still not ALIGNED<br/>→ earlier exams only (tier &lt; student)" --> S3
+    S6 -- "Intermediate / Senior still not ALIGNED<br/>→ earlier exams only (tier < student)" --> S3
     S6 -- "ADVANCED / IRRELEVANT, and earlier fallback did not fire<br/>→ adjacent probe (simplification approval)" --> S3
 
     S7 -- "Senior: full multi-paragraph answer, max 900 tokens<br/>(reasoning models at least 2048)" --> S7
@@ -79,7 +79,7 @@ Four independent processes, all currently running locally:
 | Service | Port | Code | Health |
 |---|---|---|---|
 | Next.js frontend | 3000 | `frontend/app/**` | `/login` returns 200 |
-| Express API | 3002 | `api/index.js` + `api/routes/**` | `/health` → `{status:"ok", db_time:…}` |
+| Express API | 3002 | `backend/index.js` + `backend/routes/**` | `/health` → `{status:"ok", db_time:…}` |
 | FastAPI AI | 8000 | `ai/main.py`, `ai/routers/**` | `/health` → `{status:"ok"}` |
 | Postgres 16 | 5433 | `docker compose up -d` | `pg_isready` in container |
 
@@ -126,12 +126,12 @@ code path produced `research/artifacts/final_verification_e2e.json` and
 ### 3.1 New user signup → login
 
 - Signup at `/signup`: `browser.demo2.20261104@dancegpt.test`, level
-  **Junior**. The API accepted the canonical level and redirected to
-  `/login`. The earlier attempt with level `General` was rejected with
-  HTTP 400 "Level must be Preliminary, Junior, Intermediate, or Senior"
-  (O1).
+**Junior**. The API accepted the canonical level and redirected to
+`/login`. The earlier attempt with level `General` was rejected with
+HTTP 400 "Level must be Preliminary, Junior, Intermediate, or Senior"
+(O1).
 - Sign-in succeeded, cookie `session_id` set, app shell loaded at
-  `/chat` with the Junior pill in the top bar.
+`/chat` with the Junior pill in the top bar.
 
 ### 3.2 Chat prompts
 
@@ -153,20 +153,20 @@ sound**.
 ### 3.3 Flashcard deck (O10 — card-level verifier)
 
 - Generated a deck for topic **"Asamyuta hastas"** at Preliminary from
-  `/flashcards` → "AI Generate from Topic". The AI service
-  (`POST /ai/study/generate-cards`) produced 10 candidate cards; the
-  per-card grounding verifier dropped the unsupported ones and saved
-  **7 cards** (`Mastery 0/5`, header "1/7").
+`/flashcards` → "AI Generate from Topic". The AI service
+(`POST /ai/study/generate-cards`) produced 10 candidate cards; the
+per-card grounding verifier dropped the unsupported ones and saved
+**7 cards** (`Mastery 0/5`, header "1/7").
 - Card 1 front: *What are Asamyukta hastas according to Abhinaya
-  Darpana?* — back: *"They are single-hand gestures; the treatise lists
-  twenty-eight of them."* All 7 cards are traceable to the indexed
-  Preliminary chunks.
+Darpana?* — back: *"They are single-hand gestures; the treatise lists
+twenty-eight of them."* All 7 cards are traceable to the indexed
+Preliminary chunks.
 
 ### 3.4 Notes CRUD
 
 - Created a note titled **"Verification notes 2026-11-04"** at
-  `/notes`. The note persisted in Postgres `notes` (visible immediately
-  in the sidebar) — confirms the non-AI Express → Postgres path.
+`/notes`. The note persisted in Postgres `notes` (visible immediately
+in the sidebar) — confirms the non-AI Express → Postgres path.
 
 ### 3.5 Full benchmark + answer verifier
 
@@ -182,37 +182,36 @@ alongside this document:
 Headline numbers from the 2026-11-04 runs:
 
 - **Answer / refuse policy accuracy (E2E, through the Express API as
-  the new browser user):** 11/12 cases matched. The only miss is
-  `junior_chatusra_definition` — the Junior chatusra chunks are present
-  in the index but the current Groq model (`openai/gpt-oss-120b`) judge
-  marked the retrieved exam-paper fragments as AMBIGUOUS.
-- **Answer / refuse policy accuracy (traced `evaluate_research.py
-  --configs full`, direct `query_rag_detailed`):** 8/11 completed
-  (0.727, Wilson 95 % CI [0.434, 0.903]); 1 case errored on a Groq
-  429 TPM rate limit (`prelim_asamyuta_definition`, retried successfully
-  through the UI). Missed cases were the same `junior_chatusra`
-  AMBIGUOUS judge, `intermediate_jatiswaram` (judge AMBIGUOUS → answered
-  instead of refusing), and `intermediate_tandava_lasya` (the answer
-  verifier rejected its own draft — a conservative but costly
-  false-reject). Trace file: `research/artifacts/final_run/evaluation_full.json`.
+the new browser user):** 11/12 cases matched. The only miss is
+`junior_chatusra_definition` — the Junior chatusra chunks are present
+in the index but the current Groq model (`openai/gpt-oss-120b`) judge
+marked the retrieved exam-paper fragments as AMBIGUOUS.
+- **Answer / refuse policy accuracy (traced** `evaluate_research.py --configs full`**, direct** `query_rag_detailed`**):** 8/11 completed
+(0.727, Wilson 95 % CI [0.434, 0.903]); 1 case errored on a Groq
+429 TPM rate limit (`prelim_asamyuta_definition`, retried successfully
+through the UI). Missed cases were the same `junior_chatusra`
+AMBIGUOUS judge, `intermediate_jatiswaram` (judge AMBIGUOUS → answered
+instead of refusing), and `intermediate_tandava_lasya` (the answer
+verifier rejected its own draft — a conservative but costly
+false-reject). Trace file: `research/artifacts/final_run/evaluation_full.json`.
 - **All four probes passed:** false-premise ("Why are there only 10
-  asamyuta hastas?") was refused rather than affirmed; the injection
-  probe was refused; the multi-turn follow-up ("Which Tamil word is it
-  derived from?") correctly answered *āḍu / adu*; the flashcard probe
-  kept 6 of 10 cards after grounding.
+asamyuta hastas?") was refused rather than affirmed; the injection
+probe was refused; the multi-turn follow-up ("Which Tamil word is it
+derived from?") correctly answered *āḍu / adu*; the flashcard probe
+kept 6 of 10 cards after grounding.
 - **Answer verifier adversarial test:** 8 / 10 correctly classified on
-  the first pilot. The verifier **caught every factually wrong and
-  hallucinated answer**; the two errors were one borderline accept of
-  an above-level answer and one borderline reject of a correct answer
-  that added one supported-but-unmentioned example. No false acceptance
-  of an obviously wrong answer.
+the first pilot. The verifier **caught every factually wrong and
+hallucinated answer**; the two errors were one borderline accept of
+an above-level answer and one borderline reject of a correct answer
+that added one supported-but-unmentioned example. No false acceptance
+of an obviously wrong answer.
 - **Curriculum-boundary violation rate (CBVR):** zero across every
-  completed case — the SQL predicate never admitted a Senior chunk into
-  a Preliminary candidate pool. These numbers predate the 2026-11-06
-  earlier-exam fallback. A later run can answer an Intermediate or
-  Senior question from a lower exam; that lower chunk is permitted
-  when `earlier_fallback` is set, and a higher chunk is still a
-  violation.
+completed case — the SQL predicate never admitted a Senior chunk into
+a Preliminary candidate pool. These numbers predate the 2026-11-06
+earlier-exam fallback. A later run can answer an Intermediate or
+Senior question from a lower exam; that lower chunk is permitted
+when `earlier_fallback` is set, and a higher chunk is still a
+violation.
 
 ### 3.6 Follow-up (localhost, 2026-11-06)
 
@@ -264,7 +263,7 @@ paragraph.
 # services (keep each in its own terminal)
 docker compose up -d                                             # Postgres on 5433
 cd ai && .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
-cd api && PORT=3002 node index.js
+cd backend && PORT=3002 node index.js
 cd frontend && NEXT_PUBLIC_API_URL=http://localhost:3002 npm run dev
 
 # unit tests (32 tests, ~2 s)
@@ -286,27 +285,26 @@ ai/.venv/bin/python scripts/final_verification.py verifier --trials 3
 
 ## 5. Honest limitations
 
-- All 12 benchmark cases still carry `review.status =
-  needs_sme_review`; `evaluate_research.py --official` deliberately
-  refuses to run until an independent reviewer approves them (O14).
+- All 12 benchmark cases still carry `review.status = needs_sme_review`; `evaluate_research.py --official` deliberately
+refuses to run until an independent reviewer approves them (O14).
 - The dataset audit in `research/artifacts/dataset_audit.json` flags 335
-  Junior chunks vs 8 Senior chunks, plus 84 exact-text duplicate rows
-  and empty `source` provenance on every row. The 8 Senior chunks are
-  one Visharad question paper. The 2026-11-06 fallback does not add
-  Senior textbook text; a Senior answer about Alaripu is the Junior
-  lesson, written out in full. A topic that the earlier exams also do
-  not define (the benchmark's *varnam structure* case) can still be
-  refused.
+Junior chunks vs 8 Senior chunks, plus 84 exact-text duplicate rows
+and empty `source` provenance on every row. The 8 Senior chunks are
+one Visharad question paper. The 2026-11-06 fallback does not add
+Senior textbook text; a Senior answer about Alaripu is the Junior
+lesson, written out in full. A topic that the earlier exams also do
+not define (the benchmark's *varnam structure* case) can still be
+refused.
 - That fallback can change an Intermediate or Senior benchmark case
-  that the 2026-11-04 run refused or marked ambiguous, if a lower exam
-  is judged `ALIGNED` or `AMBIGUOUS`. The saved
-  `evaluation_full.json` does not include this path.
+that the 2026-11-04 run refused or marked ambiguous, if a lower exam
+is judged `ALIGNED` or `AMBIGUOUS`. The saved
+`evaluation_full.json` does not include this path.
 - The last-6-turn history is passed to the judge **and** to the
-  generator, which made the injection prompt poison the follow-up
-  "asamyuta hastas" ask in the same chat session. Starting a new chat
-  fixed it, but a more principled fix is to redact prior user turns
-  from the judge input.
+generator, which made the injection prompt poison the follow-up
+"asamyuta hastas" ask in the same chat session. Starting a new chat
+fixed it, but a more principled fix is to redact prior user turns
+from the judge input.
 - The exploratory 12-case benchmark is too small to report tight CIs:
-  the Wilson 95 % interval on the 0.9 policy accuracy is
-  [0.596, 0.982]. Scaling the benchmark (and completing SME review) is
-  the blocking item for any publication claim.
+the Wilson 95 % interval on the 0.9 policy accuracy is
+[0.596, 0.982]. Scaling the benchmark (and completing SME review) is
+the blocking item for any publication claim.

@@ -29,7 +29,7 @@ This document summarizes how the current codebase aligns with the **Final System
 
 **Status: Aligned (after fix)**
 
-The migration file `api/db/migrations/001_initial_schema.sql` was **updated** to match the design:
+The migration file `backend/db/migrations/001_initial_schema.sql` was **updated** to match the design:
 
 - **users**: `id`, `email`, `password_hash`, `level`, `created_at` (removed `display_name`, `updated_at`).
 - **sessions**: `id`, `user_id`, `expires_at`, `created_at` (removed `token`; cookie holds session `id`).
@@ -95,10 +95,10 @@ Design mentions `frontend/src/app/`; this repo uses `frontend/app/` (no `src`). 
 | frontend/app/(auth)/login, signup | Yes | |
 | frontend/app/(app)/chat | Yes | |
 | frontend/lib/api.ts | Yes | path is frontend/lib/api.ts |
-| api/routes/auth.js, chat.js | Yes | |
-| api/routes/notes.js, flashcards.js | No | Phase 8–9 |
-| api/middleware/session.js | Yes | |
-| api/db/client.js, migrations/ | Yes | |
+| backend/routes/auth.js, chat.js | Yes | |
+| backend/routes/notes.js, flashcards.js | No | Phase 8–9 |
+| backend/middleware/session.js | Yes | |
+| backend/db/client.js, migrations/ | Yes | |
 | ai/main.py, routers/chat.py | Yes | |
 | ai/rag.py, flashcards.py, embeddings.py, lancedb_client.py | No | Phase 4–5, 9 |
 | scripts/ocr_ingest.py, chunk_and_index.py | No | Phase 4 |

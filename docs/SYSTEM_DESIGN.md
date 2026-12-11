@@ -227,7 +227,7 @@ danceGpt/
 │       ├── notes/
 │       └── flashcards/
 │   └── lib/                   ← API client
-├── api/                       ← Node.js (Express)
+├── backend/                   ← Node.js (Express)
 │   ├── routes/
 │   │   ├── auth.js
 │   │   ├── notes.js

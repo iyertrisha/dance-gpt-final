@@ -74,10 +74,10 @@ Create the database and user, then point `DATABASE_URL` at your instance.
 ### 3. Run database migrations
 
 ```bash
-psql "$DATABASE_URL" -f api/db/migrations/001_initial_schema.sql
-psql "$DATABASE_URL" -f api/db/migrations/002_flashcard_decks.sql
-psql "$DATABASE_URL" -f api/db/migrations/003_template_decks.sql
-psql "$DATABASE_URL" -f api/db/migrations/004_seed_template_flashcards.sql
+psql "$DATABASE_URL" -f backend/db/migrations/001_initial_schema.sql
+psql "$DATABASE_URL" -f backend/db/migrations/002_flashcard_decks.sql
+psql "$DATABASE_URL" -f backend/db/migrations/003_template_decks.sql
+psql "$DATABASE_URL" -f backend/db/migrations/004_seed_template_flashcards.sql
 ```
 
 Migration `004` seeds pre-made Junior and Senior syllabus flashcard decks.
@@ -94,12 +94,12 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 
 First run may download embedding/reranker model weights (~2 GB). Syllabus chunks should already exist under `data/lancedb/` if you cloned a populated repo.
 
-### 5. Start the API (Node)
+### 5. Start the backend (Node)
 
 In a new terminal:
 
 ```bash
-cd api
+cd backend
 npm install
 npm run dev
 ```
@@ -128,7 +128,7 @@ You need **four processes** (or three terminals + Docker):
 |---------|---------|-----|
 | Postgres | `docker compose up -d` | `localhost:5433` |
 | AI (FastAPI) | `cd ai && source .venv/bin/activate && uvicorn main:app --host 127.0.0.1 --port 8000 --reload` | http://127.0.0.1:8000 |
-| API (Express) | `cd api && npm run dev` | http://localhost:3001 |
+| API (Express) | `cd backend && npm run dev` | http://localhost:3001 |
 | Frontend | `cd frontend && npm run dev` | http://localhost:3000 |
 
 Health checks:
@@ -155,7 +155,7 @@ python scripts/chunk_and_index.py
 Pre-made decks are seeded by migration `004`. To regenerate them with the AI pipeline instead:
 
 ```bash
-cd api
+cd backend
 npm run seed:template-decks
 ```
 
@@ -166,7 +166,7 @@ Requires `GEMINI_API_KEY`, LanceDB indexed content, and migration `003` applied.
 ```
 danceGpt/
 ├── frontend/          # Next.js app (chat, flashcards, notes)
-├── api/               # Express API, auth, Postgres routes
+├── backend/           # Express API, auth, Postgres routes
 ├── ai/                # FastAPI RAG service
 ├── scripts/           # OCR, chunking, indexing, deck seeding
 ├── data/
